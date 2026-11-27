@@ -1,0 +1,36 @@
+Title: Internet Radio: audio hiccups and drops out on some MP3 streams. Cause found, with working fixes in lw_audio.cpp
+
+SETUP
+- Arduino (C++), LVGL 9, ESP8266Audio 2.4.1
+- Board: LCDWIKI 2.8" ESP32-S3 (ES3C28P), 16 MB flash, 8 MB PSRAM, ES8311 audio output
+- Internet Radio widget playing from a station list on the Data tab
+
+WHAT HAPPENED
+On Global's UK streams (Classic FM, Heart, Capital, Smooth, Radio X, Gold), playback started normally. There were short hiccups about every 50 s. After about a minute the audio broke up and the player stopped with "stream ended". Selecting the station again played cleanly for another minute or so. SomaFM (Groove Salad) was much less affected.
+
+HOW THESE STREAMS DIFFER (measured from a PC)
+- Global: MP3 128k, icy-metaint 8000. The server sends a burst of about 220 KB at the start, then lumps about once a second at exactly playing speed.
+- SomaFM: MP3 128k, icy-metaint 45000. Delivery is continuous.
+
+FINDINGS AND FIXES (all tested on the board)
+
+1. The ICY metadata read blocks the decoder. This caused the regular hiccups.
+ESP8266Audio's ICY reader (AudioFileSourceICYStream.cpp) loops on delay(1) until the whole title block has arrived. On lumpy delivery that blocked for 0.4-0.7 s. The I2S output only holds about 90 ms, so it ran dry even with a full buffer. Each "decoder ran ~480 ms without yielding" warning in the log lined up with one of these.
+Fix: in PromptStream::readNonBlock, cap each read at the metadata boundary. At the boundary, peek the length byte (x16) and return 0 until the whole block is available. After this, the "decoder ran" warnings disappeared and the loop time stayed under 15 ms.
+
+2. The 32 KB stream buffer is too small and never recovers.
+32 KB is about 2 s at 128k. With a server that only sends at playing speed after its opening burst, any dip drains the buffer and it never builds back up, which ends in "stream ended".
+Fix: AUDIO_BUFFER_BYTES 32768 -> 524288 (512 KB, allocated in PSRAM). The buffer held a steady 14 s cushion. Suggest a larger default on boards with PSRAM.
+
+3. No recovery when the buffer runs low.
+The player keeps decoding on an empty buffer until it gives up.
+Fix: in audio_task, if the buffer was over 100 KB and falls below 24 KB, or the stream ends without Stop being pressed, re-play the current station, at most once per 10 s. A fresh connection gets a fresh burst. In the final test this never had to fire, but it is a useful safety net.
+
+4. https streams drain the buffer where http doesn't. Cause not found.
+The same station over https (media-ssl.musicradio.com) held for about 4 minutes, then drained over about 36 s and never refilled. Over http (media-ice.musicradio.com) the buffer stayed full for a 10-minute test. It may be TLS throughput on the board.
+Workaround: use the http URL where the station offers one.
+
+RESULT
+With fixes 1-3 and http URLs, 10 minutes of Classic FM played cleanly. The buffer stayed level at 214-228 KB, with no "decoder ran" warnings, no reconnects and no "stream ended".
+
+I'm happy to share the patched lw_audio.cpp.
