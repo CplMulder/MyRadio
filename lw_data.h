@@ -14,14 +14,14 @@
 extern "C" {
 #endif
 
-// Stations: 9 items to start with, room for 17.
+// Stations: 10 items to start with, room for 18.
 typedef struct {
     const char * Name;
     const char * Genre;
     const char * Description;
     const char * URL;
 } var_Stations_t;
-enum { var_Stations_cap = 17 };
+enum { var_Stations_cap = 18 };
 extern var_Stations_t var_Stations[var_Stations_cap];
 extern volatile int var_Stations_count;
 // Adds one, e.g. var_Stations_add({ "...", "...", "...", "..." }) from C++.

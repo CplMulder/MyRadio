@@ -80,6 +80,12 @@ extern lv_obj_t * ui_CapDir;
 extern lv_obj_t * ui_CapCloud;
 extern lv_obj_t * ui_CapRain;
 void ui_WeatherScreen_screen_init(void);
+// Built the first time it is shown or needed, then kept. Until then ui_WeatherScreen and
+// its objects are NULL; code of your own that needs them first calls
+//   if (ui_WeatherScreen == NULL) ui_WeatherScreen_screen_init();
+
+// Set by app_logic: called with each screen built after start, once it exists.
+extern void (*_ui_screen_built)(lv_obj_t * screen);
 
 void ui_event_MainScreen(lv_event_t * e);
 void ui_event_Slider1(lv_event_t * e);

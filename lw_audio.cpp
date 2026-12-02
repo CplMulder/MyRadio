@@ -15,7 +15,7 @@
 #include <AudioGeneratorMP3.h>
 
 #include "lw_data.h"      // the station list
-#define AUDIO_BUFFER_BYTES 524288   // LOCAL PATCH (was 32768): 512 KB, ~30 s at 128k, lands in PSRAM
+#define AUDIO_BUFFER_BYTES 32768
 
 // ---- stations ----
 // The Internet Radio's list: Stations on the Data tab, plus anything
@@ -362,6 +362,7 @@ public:
                 (this->*stream_reach(StreamSince())) = 0;
                 (this->*stream_reach(StreamPos())) = 0;
                 (this->*stream_reach(StreamSize())) = http.getSize();
+                title_bytes = 0;
                 ok = true;
                 break;
             }
@@ -389,6 +390,19 @@ public:
         if (!ok) cb.st(STATUS_HTTPFAIL, "Can't open HTTP request");
         return ok;
     }
+
+    // True when all of an answer whose length the server gave has come: a
+    // file, and its end. A station gives no length, and has none. Titles among
+    // the sound may be counted in that length or not: both are told.
+    bool whole()
+    {
+        const int size = this->*stream_reach(StreamSize());
+        const int pos = this->*stream_reach(StreamPos());
+        return size > 0 && (pos >= size || (pos + title_bytes >= size && !isOpen()));
+    }
+
+protected:
+    int title_bytes = 0;     // of this answer, read as titles and not as sound
 };
 
 // How long a connection that has only just been opened is given to send
@@ -402,6 +416,7 @@ public:
 // second lost per window, which is a stutter on any fast stream.
 // Every byte on its way to the decoder also passes sniff().
 // When the server drops the stream it reconnects, with the whole address.
+// A file that has come to its end is not a drop: nothing is asked for again.
 class PromptStream : public StationStream
 {
 public:
@@ -421,7 +436,7 @@ public:
             if (got && first && millis() - t0 >= 750) {
                 Serial.printf("[audio] the station took %lu ms to send its first sound\n", (unsigned long)(millis() - t0));
             }
-            if (got || !isOpen() || asked_to_leave()) return got;
+            if (got || !isOpen() || whole() || asked_to_leave()) return got;
             vTaskDelay(pdMS_TO_TICKS(2));
         } while (millis() - t0 < limit);
         // Nothing at all for that long: the connection is taken as dead, as the
@@ -442,25 +457,12 @@ public:
     virtual uint32_t readNonBlock(void * data, uint32_t len) override
     {
         if (!alive()) return 0;
-        { // LOCAL PATCH: never let the library start an ICY title block that hasn't fully
-          // arrived. Its reader loops on delay(1) until the whole block is in, and on a
-          // server that sends in lumps (Global) that stalls the decoder 0.4-0.7 s and the
-          // speaker runs dry: a hiccup, even with a full buffer.
-            const int every = this->*stream_reach(StreamEvery());
-            if (every > 0) {
-                const int before = every - (this->*stream_reach(StreamSince()));
-                if (before > 0) {
-                    if (len > (uint32_t)before) len = before;     // read up to the block, not into it
-                } else {
-                    auto * s = (this->*stream_reach(StreamHttp())).getStreamPtr();
-                    if (!s) return 0;
-                    const int avail = s->available();
-                    if (avail < 1) return 0;
-                    const int c = s->peek();                       // the block's length byte, x16
-                    if (c < 0 || avail < 1 + c * 16) return 0;     // not all here yet: come back later
-                }
-            }
-        }
+        if (!titles_whole()) return 0;      // a title block still arriving: no sound until it has
+        // The library's reader is never let reach a title block: titles_whole()
+        // takes each one whole, however it arrives, and a read stops short of it.
+        const int every = this->*stream_reach(StreamEvery());
+        const int since = this->*stream_reach(StreamSince());
+        if (every > 0 && (int)len > every - since) len = (uint32_t)(every - since);
         uint32_t got = AudioFileSourceICYStream::readNonBlock(data, len);
         if (got) { fresh = false; silent = 0; }
         sniff((const uint8_t *)data, got);
@@ -476,10 +478,66 @@ private:
     bool   gave_up = false;
     bool   fresh = true;     // nothing has come down this connection yet
     int    silent = 0;       // connections in a row that answered and sent nothing
+    int    meta_left = -1;   // bytes of the title block still to come; -1: its length byte
+    int    meta_n = 0;       // how much of it is kept in meta
+    char   meta[256];        // the start of the block, where StreamTitle is
 
-    // Open - or open again, if the server dropped it.
+    // At a title block, it is read here as it comes, a piece at a time, and
+    // only once it is all in is the sound after it let through. False while
+    // any of it is still to come. The title goes where the library's would.
+    bool titles_whole()
+    {
+        const int every = this->*stream_reach(StreamEvery());
+        int & since = this->*stream_reach(StreamSince());
+        if (every <= 0 || since < every) { meta_left = -1; return true; }
+        HTTPClient & http = this->*stream_reach(StreamHttp());
+        auto * line = http.getStreamPtr();
+        if (!line) return false;
+        if (meta_left < 0) {
+            uint8_t c;
+            if (line->read(&c, 1) != 1) return false;   // its length byte has not come
+            title_bytes++;
+            meta_left = c * 16;
+            meta_n = 0;
+        }
+        while (meta_left > 0) {
+            uint8_t skip[64];
+            const int room = (int)sizeof(meta) - 1 - meta_n;
+            uint8_t * into = room > 0 ? (uint8_t *)meta + meta_n : skip;
+            int want = room > 0 ? room : (int)sizeof(skip);
+            if (want > meta_left) want = meta_left;
+            const int n = line->read(into, want);
+            if (n <= 0) return false;                  // the rest has not come
+            meta_left -= n;
+            title_bytes += n;
+            if (room > 0) meta_n += n;
+        }
+        meta[meta_n] = '\0';
+        meta_left = -1;
+        since = 0;
+        char * p = strstr(meta, "StreamTitle=");
+        if (p) {
+            p += 12;
+            char * end = nullptr;
+            if (*p == '\'' || *p == '"') {
+                const char closing[] = { *p, ';', '\0' };
+                end = strstr(p + 1, closing);
+                if (!end) end = strchr(p + 1, ';');
+                p++;
+            } else {
+                end = strchr(p, ';');
+            }
+            if (end) *end = '\0';
+            cb.md("StreamTitle", false, p);
+        }
+        return true;
+    }
+
+    // Open - or open again, if the server dropped it. Neither, once all of a
+    // file has come: the decoder plays what it has, and the player stops.
     bool alive()
     {
+        if (whole()) return false;
         if (isOpen()) return true;
         if (gave_up || !url) return false;
         for (int i = 1; i <= 3; i++) {
@@ -580,45 +638,8 @@ static void audio_task(void * arg)
             // the symptom the user sees is Stop doing nothing, which points
             // everywhere except here. Cheap to check, and it names the cause.
             uint32_t t0 = millis();
-            // LOCAL PATCH: auto-reconnect. Some servers (Global/musicradio) only ever
-            // send at playing speed after their opening burst, so once a delivery dip
-            // drains the buffer it never refills. Reconnecting gets a fresh burst -
-            // the same as tapping the station again.
-            static AudioFileSourceBuffer * ar_seen = nullptr;
-            static bool     ar_healthy = false;
-            static uint32_t ar_last    = 0;
-            if (buff != ar_seen) { ar_seen = buff; ar_healthy = false; }   // new station: start over
-            uint32_t ar_lvl = buff ? buff->getFillLevel() : 0;
-            if (ar_lvl > 100 * 1024) ar_healthy = true;
-            bool ar_kick = ar_healthy && ar_lvl < 24 * 1024 && cur_station >= 0
-                           && millis() - ar_last > 10000;
-            if (ar_kick) {
-                ar_healthy = false; ar_last = millis();
-                Serial.printf("[audio] buffer down to %lu KB - reconnecting station %d\n",
-                              (unsigned long)(ar_lvl / 1024), cur_station);
-                audio_play_station(cur_station);
-                vTaskDelay(1);
-                continue;   // the next pass starts it afresh
-            }
-            if (!dec->loop()) {
-                Serial.println("[audio] stream ended");
-                int again = (cur_station >= 0 && !want_stop && millis() - ar_last > 10000) ? cur_station : -1;
-                teardown();
-                if (again >= 0) {   // ended by itself, not by Stop: get it back
-                    ar_last = millis();
-                    Serial.printf("[audio] reconnecting station %d\n", again);
-                    audio_play_station(again);
-                }
-            }
+            if (!dec->loop()) { Serial.println("[audio] stream ended"); teardown(); }
             uint32_t took = millis() - t0;
-            { // LOCAL DIAGNOSTIC: buffer fill level every 2 s
-                static uint32_t last_buf = 0;
-                if (buff && millis() - last_buf > 2000) {
-                    last_buf = millis();
-                    Serial.printf("[buf] %lu KB buffered, loop %lu ms\n",
-                                  (unsigned long)(buff->getFillLevel() / 1024), (unsigned long)took);
-                }
-            }
             if (took > AUDIO_LOOP_WARN_MS) {
                 static uint32_t last_warn = 0;
                 if (millis() - last_warn > 2000) {

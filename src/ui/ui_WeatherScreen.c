@@ -418,4 +418,5 @@ void ui_WeatherScreen_screen_init(void)
 
     lv_obj_add_event_cb(ui_WeatherScreen, ui_event_WeatherScreen, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_Button1, ui_event_Button1, LV_EVENT_ALL, NULL);
+    if (_ui_screen_built) _ui_screen_built(ui_WeatherScreen);   // its bindings, now that it exists
 }

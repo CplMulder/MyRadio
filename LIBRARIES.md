@@ -1,7 +1,7 @@
 # Libraries for MyRadio
 
 Everything the generated sketch needs, with the exact names to search for.
-Generated 2026-11-27 12:45.
+Generated 2026-12-02 17:41.
 
 ## Install these
 
@@ -10,7 +10,6 @@ Generated 2026-11-27 12:45.
 | [lvgl](https://github.com/lvgl/lvgl) | LVGL Kft. | `lvgl` | **9.4.0** | The GUI library the whole UI is built on |
 | [ESP8266Audio](https://github.com/earlephilhower/ESP8266Audio) | Earle F. Philhower, III | `ESP8266Audio` | **2.4.1** | Decodes and plays the audio stream |
 | [GFX Library for Arduino](https://github.com/moononournation/Arduino_GFX) | Moon On Our Nation | `GFX Library for Arduino` | **1.6.9** | Drives the ILI9341 panel |
-| [Adafruit NeoPixel](https://github.com/adafruit/Adafruit_NeoPixel) | Adafruit | `Adafruit NeoPixel` | newest | "RgbLed" (NeoPixel string (WS2812 / SK6812)) |
 
 Where a version is given, install that one: the export was built against it, and a
 newer release is not known to compile.
@@ -25,7 +24,6 @@ Bundled with the board core - nothing to install.
 
 - **WiFi** - Joining a network - part of the ESP32 Arduino core, nothing to install
 - **Wire** - FT6236 / FT6336U is read directly by the generated sketch - no driver library needed
-- **SD_MMC** - "SDCard" - bundled with the core
 - **SPI** - SPI bus - bundled with the core
 
 ## Installing
@@ -41,7 +39,6 @@ table above and click Install. Where the table gives a version, pick it from the
 arduino-cli lib install "lvgl@9.4.0"
 arduino-cli lib install "ESP8266Audio@2.4.1"
 arduino-cli lib install "GFX Library for Arduino@1.6.9"
-arduino-cli lib install "Adafruit NeoPixel"
 
 arduino-cli compile --fqbn esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,PartitionScheme=custom,CDCOnBoot=cdc .
 ```
@@ -55,7 +52,6 @@ lib_deps =
     lvgl/lvgl@9.4.0
     earlephilhower/ESP8266Audio@2.4.1
     moononournation/GFX Library for Arduino@1.6.9
-    adafruit/Adafruit NeoPixel
 ```
 
 ## Versions this project was generated against

@@ -4,7 +4,6 @@
 
 // ---- Stations ----
 var_Stations_t var_Stations[var_Stations_cap] = {
-    { "Groove Salad", "Ambient", "SomaFM: a nicely chilled plate of ambient beats and grooves.", "http://ice1.somafm.com/groovesalad-128-mp3" },
     { "Classic FM", "Classical", "Accessible classical music, film scores, and relaxing orchestral pieces.", "http://media-ice.musicradio.com/ClassicFMMP3" },
     { "Capital FM", "Pop & Dance", "The UK's hit music station playing current chart-topping pop and dance.", "http://media-ice.musicradio.com/CapitalMP3" },
     { "Capital XTRA", "Hip-Hop & Urban", "Hip-hop, grime, R&B, and urban dance floor anthems.", "http://media-ice.musicradio.com/CapitalXTRANationalMP3" },
@@ -13,6 +12,7 @@ var_Stations_t var_Stations[var_Stations_cap] = {
     { "Smooth Radio UK", "Easy Listening & Soul", "Easy listening, soul, Motown, and timeless soft adult contemporary tracks.", "http://media-ice.musicradio.com/SmoothUKMP3" },
     { "Radio X UK", "Indie & Rock", "Guitar-led indie, alternative rock, and classic British rock anthems.", "http://media-ice.musicradio.com/RadioXUKMP3" },
     { "Gold", "Classic Hits & Oldies", "Classic oldies and greatest hits from the 1960s, 1970s, and 1980s.", "http://media-ice.musicradio.com/GoldMP3" },
+    { "Groove Salad", "Ambient", "SomaFM: a nicely chilled plate of ambient beats and grooves.", "http://ice1.somafm.com/groovesalad-128-mp3" },
 };
 volatile int var_Stations_count = 9;
 

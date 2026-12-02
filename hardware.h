@@ -5,8 +5,6 @@
 #include <Arduino.h>
 #ifdef __cplusplus
 #include <Wire.h>
-#include <SD_MMC.h>
-#include <Adafruit_NeoPixel.h>
 #endif
 
 #ifdef __cplusplus
@@ -24,17 +22,6 @@ int32_t ain_Battery_raw(void);
 
 // ---- digital inputs ----
 bool din_BootButton_active(void);
-
-// ---- peripherals ----
-bool per_SDCard_ok(void);
-float per_SDCard_cardSize(void);   // Card size (MB)
-float per_SDCard_usedBytes(void);   // Used (MB)
-bool per_RgbLed_ok(void);
-float per_RgbLed_count(void);   // Pixel count
-void per_RgbLed_set_fillColor(float value);   // Fill colour
-void per_RgbLed_set_fillHue(float value);   // Fill hue
-void per_RgbLed_set_brightness(float value);   // Brightness
-void per_RgbLed_set_clear(float value);   // Clear
 
 #ifdef __cplusplus
 } /*extern "C"*/

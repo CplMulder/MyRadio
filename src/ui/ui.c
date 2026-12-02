@@ -54,6 +54,8 @@ lv_obj_t * ui_CapDir;
 lv_obj_t * ui_CapCloud;
 lv_obj_t * ui_CapRain;
 
+void (*_ui_screen_built)(lv_obj_t * screen) = NULL;
+
 void ui_init(void)
 {
     lv_display_t * dispp = lv_display_get_default();
@@ -61,6 +63,6 @@ void ui_init(void)
     lv_display_set_theme(dispp, theme);
 
     ui_MainScreen_screen_init();
-    ui_WeatherScreen_screen_init();
+    // Built the first time each is shown or needed, then kept: WeatherScreen
     lv_screen_load(ui_MainScreen);
 }

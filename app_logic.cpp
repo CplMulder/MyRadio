@@ -225,6 +225,12 @@ void bindings_apply(void)
     }
 }
 
+static void app_screen_built(lv_obj_t * screen)
+{
+    (void)screen;
+    bindings_apply();
+}
+
 void app_init(void)
 {
     // ---- settings restored from the device ----
@@ -234,6 +240,7 @@ void app_init(void)
     hw_refresh_now();
     vars_update(true);
     bindings_apply();
+    _ui_screen_built = app_screen_built;
 }
 
 void app_poll(void)

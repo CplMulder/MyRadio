@@ -4,16 +4,6 @@
 #include "lcd_pins.h"
 #include "lw_math.h"
 
-// ---- device instances ----
-Adafruit_NeoPixel per_RgbLed(1, 42, NEO_GRB + NEO_KHZ800);
-
-static bool per_SDCard_present = false;
-static uint32_t per_SDCard_next = 0;
-static float per_SDCard_cardSize_cache = 0.0f;
-static float per_SDCard_usedBytes_cache = 0.0f;
-static bool per_RgbLed_present = false;
-static uint32_t per_RgbLed_next = 0;
-static float per_RgbLed_count_cache = 0.0f;
 static int32_t ain_Battery_rawv = 0;
 static float ain_Battery_smooth = -1.0f;
 static float ain_Battery_scaled = 0.0f;
@@ -25,32 +15,6 @@ static uint32_t din_BootButton_since = 0;
 float ain_Battery_value(void) { return ain_Battery_scaled; }
 int32_t ain_Battery_raw(void) { return ain_Battery_rawv; }
 bool din_BootButton_active(void) { return din_BootButton_state; }
-bool per_SDCard_ok(void) { return per_SDCard_present; }
-float per_SDCard_cardSize(void) { return per_SDCard_cardSize_cache; }
-float per_SDCard_usedBytes(void) { return per_SDCard_usedBytes_cache; }
-bool per_RgbLed_ok(void) { return per_RgbLed_present; }
-float per_RgbLed_count(void) { return per_RgbLed_count_cache; }
-
-void per_RgbLed_set_fillColor(float value)
-{
-    if (!per_RgbLed_present) return;
-    (per_RgbLed.fill((uint32_t)value), per_RgbLed.show());
-}
-void per_RgbLed_set_fillHue(float value)
-{
-    if (!per_RgbLed_present) return;
-    (per_RgbLed.fill(per_RgbLed.ColorHSV((uint16_t)((value) * 65536L / 360))), per_RgbLed.show());
-}
-void per_RgbLed_set_brightness(float value)
-{
-    if (!per_RgbLed_present) return;
-    (per_RgbLed.setBrightness((uint8_t)value), per_RgbLed.show());
-}
-void per_RgbLed_set_clear(float value)
-{
-    if (!per_RgbLed_present) return;
-    (per_RgbLed.clear(), per_RgbLed.show());
-}
 
 void hw_init_early(void)
 {
@@ -72,9 +36,6 @@ void hw_init(void)
     analogReadResolution(12);
 
     pinMode(0, INPUT_PULLUP);
-
-    // SDCard is disabled in the designer
-    // RgbLed is disabled in the designer
 
     hw_refresh_now();
 }
@@ -106,15 +67,7 @@ static void hw_read_digital(uint32_t now, bool force)
 
 static void hw_read_peripherals(uint32_t now, bool force)
 {
-    if (per_SDCard_present && (force || (int32_t)(now - per_SDCard_next) >= 0)) {
-        per_SDCard_next = now + 5000;
-        per_SDCard_cardSize_cache = (float)((int32_t)(SD_MMC.cardSize() / (1024 * 1024)));
-        per_SDCard_usedBytes_cache = (float)((int32_t)(SD_MMC.usedBytes() / (1024 * 1024)));
-    }
-    if (per_RgbLed_present && (force || (int32_t)(now - per_RgbLed_next) >= 0)) {
-        per_RgbLed_next = now + 5000;
-        per_RgbLed_count_cache = (float)((int32_t)per_RgbLed.numPixels());
-    }
+    (void)now; (void)force;
 }
 
 void hw_poll(uint32_t now)

@@ -76,7 +76,7 @@ Last session: 2026-11-26. Next: pick up open issues, then work on improving the 
 - Cause, from reading lw_audio.cpp: the stream buffer is only 32 KB (~2 s at 128k). "stream ended" = the buffer ran dry and AudioGeneratorMP3 gave up. After an underflow, AudioFileSourceBuffer refills with whatever is available, so it never regains headroom on a real-time server.
 - Test patch: `AUDIO_BUFFER_BYTES` 32768 → 524288 (512 KB, PSRAM). **The user tells Claude when they've unzipped a new export; Claude then re-applies the edit to line 18 of lw_audio.cpp.** (The user didn't want a patch script.) Result: it lasted about 4 min instead of 1, then broke up.
 - **Diagnosis from the `[buf]` log:** the buffer fills to about 220 KB (the server's opening burst, about 14 s) and holds. Then a delivery dip (about 60% rate for about 36 s) drains it to 0, and it NEVER refills, because the server only sends at playing speed after the burst. Reconnecting gives a fresh burst, which is why tapping fixes it.
-- **Local patches in lw_audio.cpp (re-apply after every export; the user tells Claude when they've unzipped):**
+- **SUPERSEDED (2026-12-02): LCD Wizard's own fix replaces these patches. Do NOT re-apply them. See "Session 2026-12-02" below.** Former local patches in lw_audio.cpp:
   1. line 18 `AUDIO_BUFFER_BYTES` 32768 → 524288
   2. in audio_task: an **auto-reconnect** block before `dec->loop()` (if the buffer was over 100 KB and drops under 24 KB, call `audio_play_station(cur_station)`, at most once per 10 s, reset on station change), and the "stream ended" branch replays the station unless Stop was asked.
   3. a temporary `[buf]` diagnostic log every 2 s (can drop once confirmed).
@@ -86,6 +86,17 @@ Last session: 2026-11-26. Next: pick up open issues, then work on improving the 
 - (old) Test station "Classic FM (http)" (`http://media-ice.musicradio.com/ClassicFMMP3`) added to the design list and to lw_data.c.
 - Incremental builds confirmed working: an edit to lw_audio.cpp recompiled just 2 files (26 s).
 - **Test of the full patch set (http + ICY fix + 512 KB + auto-reconnect), 10 min of Classic FM, 2026-11-27:** clean. The buffer held steady at 214-228 KB. There were no `decoder ran` lines, no reconnects and no "stream ended". The loop time peaked at 13 ms (it was about 480 ms before the ICY fix). The buffer shows a slow sawtooth: it loses about 1 KB every 4 s, then jumps back 7-8 KB about every 50 s, so it stays level. The user heard no breaks.
+
+## Session 2026-12-02: LCD Wizard fixed the radio
+
+- Bug reported via their support chat; repo made public (https://github.com/CplMulder/MyRadio) so they could read our patches. The user isn't concerned about the coordinates being public.
+- Their diagnosis: Global sends 8192-byte bursts with a title block every 8000 bytes, so about every 40 s a burst ends partway through a title block. The library gave up on the half-arrived block and lost sync (sound read as titles and vice versa). That caused the hiccups, the sped-up bits, the buffer collapse and "stream ended", **and the https drain too**.
+- Their fix, in the export: `titles_whole()` in PromptStream reads each title block itself, piece by piece without blocking, and reads stop exactly at the boundary, so the library's blocking reader never runs. Same idea as our patch.
+- **Tested on the board with the export as it comes (32 KB buffer, no reconnect):** Classic FM http for 6.5 min and https for 4.5 min+. The buffer was full at 31 KB throughout, the loop stayed under 10 ms, with no warnings and no ends. The 512 KB buffer and auto-reconnect aren't needed; LCD Wizard has them on their list as insurance.
+- **After each export now, only re-add:** `monitor_filters = time, log2file` in platformio.ini. The `[buf]` log is no longer needed (add it only if you're debugging audio again).
+- `.gitignore`: on 2026-12-02 the file on disk got replaced by PlatformIO's 5-line default (written at build time, cause unconfirmed). If it's short again, restore the committed version (it ignores logs/).
+- Stations: 9, all http. Groove Salad moved to the end. The https test entry is removed.
+- The user builds and uploads with VS Code hotkeys. Don't suggest CLI commands for that.
 
 ## Working notes for Claude
 

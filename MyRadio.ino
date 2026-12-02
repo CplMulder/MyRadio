@@ -16,6 +16,7 @@
  */
 
 #include <Arduino.h>
+#include "lcd_pins.h"   // first: it stops the build if the board chosen has another chip
 #include <esp_log.h>
 #include <lvgl.h>
 
@@ -67,7 +68,6 @@
 #pragma message("LCD Wizard: lvgl " LW_STR(LVGL_VERSION_MAJOR) "." LW_STR(LVGL_VERSION_MINOR) "." LW_STR(LVGL_VERSION_PATCH) " is installed. This project was built with lvgl 9.4.0 and has not been tried on a newer one. If the build fails, install lvgl 9.4.0: Sketch > Include Library > Manage Libraries, search for lvgl, choose 9.4.0 from the version drop-down beside Install, then click Install.")
 #endif
 
-#include "lcd_pins.h"
 #include "src/ui/ui.h"
 #include "hardware.h"
 #include "app_logic.h"
@@ -207,8 +207,12 @@ void setup()
     lv_tick_set_cb(lw_tick_ms);
 
     size_t draw_buf_size = DRAW_BUF_SIZE;
-    draw_buf_1 = (uint8_t *)malloc(draw_buf_size);
-    draw_buf_2 = (uint8_t *)malloc(draw_buf_size);
+    // In the chip's own RAM, where the panel's DMA reaches it: malloc() would put it in
+    // PSRAM (the core sends anything over 4 KB there), and LVGL would draw in slow RAM.
+    draw_buf_1 = (uint8_t *)heap_caps_malloc(draw_buf_size, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
+    if (!draw_buf_1) draw_buf_1 = (uint8_t *)malloc(draw_buf_size);   // no room there: PSRAM
+    draw_buf_2 = (uint8_t *)heap_caps_malloc(draw_buf_size, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
+    if (!draw_buf_2) draw_buf_2 = (uint8_t *)malloc(draw_buf_size);
     if (!draw_buf_1 || !draw_buf_2) {
         free(draw_buf_1);
         free(draw_buf_2);
