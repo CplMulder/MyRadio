@@ -44,7 +44,7 @@ Last session: 2026-11-26. Next: pick up open issues, then work on improving the 
 
 ## Open items
 
-1. **BBC stations:** find direct MP3 streams (not HLS or AAC), or accept they can't be used. The BBC is believed to have dropped its public MP3 streams.
+1. **BBC stations (parked, look into later):** find direct MP3 streams (not HLS or AAC), or accept they can't be used. The BBC is believed to have dropped its public MP3 streams. Tip: the trick that found Absolute was taking a station's AAC address from the Radio Browser directory (api.radio-browser.info) and trying `.mp3` in its place, then checking with curl for `audio/mpeg`.
 2. Possibly report to LCD Wizard (via `report_gap`, **only with the user's OK**): agent can't see URL-built variables; radio component docs don't state supported stream formats (no AAC/HLS); 750 ms stall timeout.
 
 ## Session 2026-11-27
@@ -97,6 +97,14 @@ Last session: 2026-11-26. Next: pick up open issues, then work on improving the 
 - **The `[buf]` log stays (the user's choice).** It's a local patch now: re-add it after each export, with the `monitor_filters` line. It goes in audio_task, right after `uint32_t took = millis() - t0;`, and prints `[buf] N KB buffered, loop N ms` every 2 s.
 - bug_report.txt removed (the bug is reported and fixed).
 - The user builds and uploads with VS Code hotkeys. Don't suggest CLI commands for that.
+
+## Next up: the enclosure
+
+- The radio and display work, so the next job is designing a **3D enclosure** for the board.
+- Work goes in a new folder, **`enclosure/`** inside this project (not created yet).
+- Design it with the **SolidCraft MCP** (parametric CAD, in mm). Start with `skill_reference {"skill":"solidcraft-modeling"}`, then `inspect_design`. The SolidCraft app must be running (`solidcraft --control 7878`) for the user to watch.
+- Things to pin down with the user first: the board's exact outline, mounting holes and the display window (the LCDWIKI ES3C28P, a 2.8" 240x320 panel); USB-C access; speaker placement and grille; the antenna side kept clear of metal; how it stands (desk wedge, flat or wall); the printer and material; and whether it's printed in one piece or as a front and back shell.
+- Check measurements against the board's datasheet or drawing, or ask the user to measure. Don't guess dimensions.
 
 ## Working notes for Claude
 
