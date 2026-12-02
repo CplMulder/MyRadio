@@ -44,11 +44,8 @@ Last session: 2026-11-26. Next: pick up open issues, then work on improving the 
 
 ## Open items
 
-1. **Flash and confirm** that the Global MP3 stations play, and that the weather now shows the correct local values.
-2. **`pressure_msl` and `wind_gusts_10m` variables are still string type.** Suggested change: make them float like the other readings and give them a printf format (e.g. `%.0f hPa`). Not done yet; waiting on the user's OK.
-3. **BBC stations:** find direct MP3 streams (not HLS or AAC), or accept they can't be used. The BBC is believed to have dropped its public MP3 streams.
-4. Possibly report to LCD Wizard (via `report_gap`, **only with the user's OK**): agent can't see URL-built variables; radio component docs don't state supported stream formats (no AAC/HLS); 750 ms stall timeout.
-5. **UI overhaul:** the user thinks the current UI is poor and wants to test Claude's ability to redesign it. Start with `get_screen` and `render_screen` on each screen, then propose a layout before changing anything.
+1. **BBC stations:** find direct MP3 streams (not HLS or AAC), or accept they can't be used. The BBC is believed to have dropped its public MP3 streams.
+2. Possibly report to LCD Wizard (via `report_gap`, **only with the user's OK**): agent can't see URL-built variables; radio component docs don't state supported stream formats (no AAC/HLS); 750 ms stall timeout.
 
 ## Session 2026-11-27
 
