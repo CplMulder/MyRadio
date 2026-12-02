@@ -4,6 +4,9 @@
 
 // ---- Stations ----
 var_Stations_t var_Stations[var_Stations_cap] = {
+    { "Absolute Radio", "Rock", "Classic and modern rock, plus the best of indie and pop-rock.", "http://stream-ar.hellorayo.co.uk/absoluteradio.mp3?aw_0_1st.skey=1602676850&direct=true" },
+    { "Absolute 80s", "80s Hits", "The biggest pop and rock hits of the 1980s.", "http://stream-ar.hellorayo.co.uk/absolute80s.mp3?aw_0_1st.skey=1602676850&direct=true" },
+    { "Absolute 90s", "90s Hits", "Britpop, dance and pop anthems from the 1990s.", "http://stream-ar.hellorayo.co.uk/absolute90s.mp3?aw_0_1st.skey=1602676850&direct=true" },
     { "Classic FM", "Classical", "Accessible classical music, film scores, and relaxing orchestral pieces.", "http://media-ice.musicradio.com/ClassicFMMP3" },
     { "Capital FM", "Pop & Dance", "The UK's hit music station playing current chart-topping pop and dance.", "http://media-ice.musicradio.com/CapitalMP3" },
     { "Capital XTRA", "Hip-Hop & Urban", "Hip-hop, grime, R&B, and urban dance floor anthems.", "http://media-ice.musicradio.com/CapitalXTRANationalMP3" },
@@ -14,7 +17,7 @@ var_Stations_t var_Stations[var_Stations_cap] = {
     { "Gold", "Classic Hits & Oldies", "Classic oldies and greatest hits from the 1960s, 1970s, and 1980s.", "http://media-ice.musicradio.com/GoldMP3" },
     { "Groove Salad", "Ambient", "SomaFM: a nicely chilled plate of ambient beats and grooves.", "http://ice1.somafm.com/groovesalad-128-mp3" },
 };
-volatile int var_Stations_count = 9;
+volatile int var_Stations_count = 12;
 
 int var_Stations_add(var_Stations_t value)
 {

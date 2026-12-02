@@ -640,6 +640,14 @@ static void audio_task(void * arg)
             uint32_t t0 = millis();
             if (!dec->loop()) { Serial.println("[audio] stream ended"); teardown(); }
             uint32_t took = millis() - t0;
+            { // LOCAL PATCH (kept): buffer fill level every 2 s - re-add after each export
+                static uint32_t last_buf = 0;
+                if (buff && millis() - last_buf > 2000) {
+                    last_buf = millis();
+                    Serial.printf("[buf] %lu KB buffered, loop %lu ms\n",
+                                  (unsigned long)(buff->getFillLevel() / 1024), (unsigned long)took);
+                }
+            }
             if (took > AUDIO_LOOP_WARN_MS) {
                 static uint32_t last_warn = 0;
                 if (millis() - last_warn > 2000) {
