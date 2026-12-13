@@ -28,7 +28,7 @@ The enclosure folder isn't committed to git yet. Commit it only when the user as
 | Back edge | R3 round (BackPlate) |
 | Front wood | 2 mm (over the screen, speaker and top of the cavity) |
 
-## TopOak (z 4–29, volume 90,345.0 mm³)
+## TopOak (z 4–29, volume 90,214.2 mm³)
 
 **Cut from the back (joint) face.** Depths are measured from that face.
 
@@ -36,13 +36,15 @@ The enclosure folder isn't committed to git yet. Commit it only when the user as
 |---|---|---|---|
 | Board cavity | 52 × 88, R3.5, centre (0, 56), y 12–100 | 23 | 1 mm clearance round the PCB; not fitted to the board's shape (the user's choice) |
 | Spur pads (4) | (x 11 → wall, y 12 → 21.08), (x −11 → wall, same y), (x −9 → wall, y 91.28 → 100), (x 17.5 → wall, same y) | 18.7 (face at z 22.7) | stop 0.5 mm short of the glass; the top-right one stays clear of the mic hole |
-| Board insert holes (4) | Ø5.1 at (±21, 17), (±21, 95) | 4.5 below the pad face | M3 inserts, 5.0 OD × 4; 1.8 mm of front wood left over them |
+| Board insert holes (4) | Ø4.8 at (±21, 17), (±21, 95) | 4.5 below the pad face | M3 inserts, 5.0 OD × 4, pressed in (0.2 under, like the case inserts); 1.8 mm of front wood left over them |
+| Board insert lead-ins (4) | Ø5.1 at the same centres | 1 below the pad face | the insert sits centred before pressing |
 | Speaker pocket | 40.2 × 28.2, R5.1, centre (0, 120.65) | 23 | press fit, speaker at z 17–27 |
-| Speaker wire end recess | x 20 → 22.2, y 118.9 → 122.4 (3.5 wide) | 23 | middle of the speaker's right-hand end; fits a 1/8" bit |
+| Speaker wire end recess | x 20 → 23.5, y 117.65 → 122.65 (5 wide, 3.4 into the wall) | 23 | middle of the speaker's right-hand end; widened after the test print (the 3.5 × 2.1 one pinched the wire); 1.3 mm of wood left to the insert hole at (25, 126) |
 | Wire channel | x 7–15, y 99 → 107.5 | 3 | from the speaker pocket into the board cavity; speaker and switch wires |
 | USB notch | x ±6.5, y 0 → 12 | 20.5 (to z 24.5) | outside corners rounded R3, flaring out to x ±9.5 at the edge; the block on BackPlate fills it below the plug |
 | Case insert holes (4) | Ø4.7 at (±20, 7.5), (±25, 126) | 6.5 | M3 inserts, 4.91 OD × 6, **pressed in** (vice) |
-| Switch flange pocket | x ±12, y 134 → 137.5 | 6 | 24 wide, so the bit's corner radius clears the 20 mm flange |
+| Case insert lead-ins (4) | Ø5.0 at the same centres | 1 | the insert sits centred in it before pressing (as in the Lvgl project's enclosure) |
+| Switch flange pocket | x ±9.95, y 134 → 137.5 | 6 | 19.9 long for the 19.7 flange (+0.2), so it locates the switch. The two corners on the top-edge side need dog-bones in VCarve, or the bit's corner radius stops the flange seating |
 | Switch lever slot | x ±3.5, y 137.4 → through the top edge | 4.9 | 3 mm lever + 3.5 travel + 0.5 clearance |
 
 **Cut from the front face** (2 mm through):
@@ -55,17 +57,17 @@ The enclosure folder isn't committed to git yet. Commit it only when the user as
 
 The front is machined from both sides, so registration is needed when flipping it (dowel pins or the stock edges).
 
-## BackPlate (z 0–16, volume 53,091.8 mm³)
+## BackPlate (z 0–16, volume 61,688.8 mm³)
 
 - **Plate:** 4 mm (z 0–4) with an R3 round on the back edge.
-- **Raised blocks:** all up to **z 16**, so the stock is 16 mm and everything else is pocketed down to 4 mm.
+- **Raised blocks:** the end blocks go up to **z 16** (the stock is 16 mm); the battery surround stops at **z 14**, flush with the battery top. Everything else is pocketed down to 4 mm.
 
 | Feature | Plan | Notes |
 |---|---|---|
-| USB block | the notch outline less 0.1 mm (x ±6.4, with the R3.1 flare at the edge), y 0 → 12 | leaves the plug opening at z 16–24.5, centred on the socket (z 20) |
+| USB block | the notch outline less 0.1 mm (x ±6.4, with the R3.1 flare at the edge), y 0 → 12, top at **z 15.15** | leaves the plug opening at z 15.15–24.5 round the socket (z 17.7–21.1). Lowered 0.85 after the test print |
 | Bottom fill | x ±25.7, y 12.3 → 26.5, R3.2 corners at the bottom | 1.85 mm under the USB socket, 2.6 mm under the RESET/BOOT buttons |
 | Top fill | x −25.7 → 6.5 and x 15.5 → 25.7, y 87 → 99.7 | the gap at x 6.5–15.5 lines up with the wire channel |
-| Battery bay | between the fills: full width, y 26.5 → 87, floor at z 4 | the sides stay open because all the board's plug-in sockets are along the long edges |
+| Battery surround | blocks round the bay up to z 14, leaving a 41 × 54 recess (x ±20.5, y 29 → 83), floor at z 4 | 0.5 mm round the battery; added after the test print (the open bay left 7 and 11.5 mm spare). Stops at z 14 so the plugs in the sockets along the long edges (lowest z 16.4) keep 2.4 mm+. The wire gap at x 6.5–15.5 carries on into the recess. Inside corners suit a 1/8" bit; a 1/4" bit's radius would foul the battery corners |
 | Screw holes (4) | Ø3.4 at (±20, 7.5), (±25, 126) | Ø6.5 × 2 head recesses from the back; M3 pan head |
 
 The fills sit 0.3 mm inside the cavity walls.
@@ -83,8 +85,8 @@ The fills sit 0.3 mm inside the cavity walls.
   | USB-C | z 17.85 |
   | Buttons | z 18.6 |
 
-- **Battery:** 40 × 53 × 10 at z 4–14 in the bay, with about 6 mm each side and 3.5 mm at each end for foam.
-- **USB-C:** 8.9 × 4.35, mid-mount, flush with the board edge, centre z 20.0.
+- **Battery:** 40 × 53 × 10 at z 4–14 in its recess, 0.5 mm clearance all round.
+- **USB-C:** on the back of the PCB, **3.39 thick** (measured; LCDWIKI's STEP wrongly shows it mid-mount, 4.35 thick), so z 17.7–21.1, centre 19.4. Flush with the board edge.
 - **Switch:** the lever sticks out 1.5 mm from the top edge and slides across. The body lies behind the speaker, below z 17. It's clamped by the back plate (glue optional); there are no screws, because the flange holes face sideways and can't be reached.
 - **Speaker wire:** leaves the middle of one end (photo 2026-12-13). It runs up the end recess, behind the speaker, through the channel and the gap in the top fill, then into the battery bay. The board's speaker socket is on the right-hand edge.
 
@@ -142,10 +144,12 @@ Only v3 is kept; the earlier design files were deleted on 2026-12-13.
    - speaker wire recess
    - top-edge switch
    - fill blocks behind the board
+   - after the test print: wider speaker wire recess, 19.9 switch flange pocket, battery surround, USB block 0.85 lower, insert lead-ins (case and board), board insert holes Ø5.1 → Ø4.8
 
 ## Open items
 
-- **Test print:** results to come. Check the fit of the board, USB plug, speaker, switch, battery, screws and inserts.
+- **USB-C opening:** on the test print the socket sat on the back plate's block, most likely because the board wasn't yet screwed to its pads (it drops about 1.7 mm). The block is now 0.85 lower to match the measured socket. Check again with the board screwed down.
+- **Test print:** speaker wire, switch and battery fixed from it; the rest still to report.
 - **Screw lengths:** not decided yet; confirm them on the test print.
 - **Machining in oak:** pocket depths are in the tables above. The user adds the window bevel.
 - **Photos:** add them to `README.md`, then commit and push. Ask the user first.
