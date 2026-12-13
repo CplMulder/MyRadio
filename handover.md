@@ -98,13 +98,19 @@ Last session: 2026-11-26. Next: pick up open issues, then work on improving the 
 - bug_report.txt removed (the bug is reported and fixed).
 - The user builds and uploads with VS Code hotkeys. Don't suggest CLI commands for that.
 
-## Next up: the enclosure
+## The enclosure (2026-12-13)
 
-- The radio and display work, so the next job is designing a **3D enclosure** for the board.
-- Work goes in a new folder, **`enclosure/`** inside this project (not created yet).
-- Design it with the **SolidCraft MCP** (parametric CAD, in mm). Start with `skill_reference {"skill":"solidcraft-modeling"}`, then `inspect_design`. The SolidCraft app must be running (`solidcraft --control 7878`) for the user to watch.
-- Things to pin down with the user first: the board's exact outline, mounting holes and the display window (the LCDWIKI ES3C28P, a 2.8" 240x320 panel); USB-C access; speaker placement and grille; the antenna side kept clear of metal; how it stands (desk wedge, flat or wall); the printer and material; and whether it's printed in one piece or as a front and back shell.
-- Check measurements against the board's datasheet or drawing, or ask the user to measure. Don't guess dimensions.
+- **Design:** a solid oak case for CNC routing (VCarve Desktop), designed with the SolidCraft MCP in **`enclosure/`**. The current design is `enclosure/MyRadio_oak_v3.sc`.
+- **Two parts:**
+  - a 25 mm oak front that holds everything
+  - a back plate with blocks filling the space behind the board
+- **Size:** 66 × 142 × 29 mm.
+- **Features:** USB-C through the bottom edge, slide switch on the top edge, speaker above the screen, 40 × 53 × 10 LiPo behind the board.
+- **Status:** a test print is in progress. Machining in oak comes next.
+- **Docs:**
+  - **`enclosure/enclosure.md`:** every dimension and depth, the SolidCraft working notes and traps, the history, and the open items. Read it before touching the design.
+  - **`enclosure/README.md`:** the public page (photos to come).
+- **Git:** the enclosure folder isn't committed yet. Ask before committing.
 
 ## Working notes for Claude
 

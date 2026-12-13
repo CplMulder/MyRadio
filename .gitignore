@@ -19,3 +19,6 @@ desktop.ini
 # Editor backups
 *.bak
 *~
+
+# SolidCraft lock files (left while a design is open)
+.~*.lock
